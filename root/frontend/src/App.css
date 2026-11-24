@@ -1,0 +1,73 @@
+.app-shell {
+  width: 100%;
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: clamp(16px, 3vw, 36px);
+  box-sizing: border-box;
+}
+
+.app-header {
+  margin-bottom: 24px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  text-align: left;
+}
+
+.app-header p {
+  margin: 8px 0 0;
+  color: #5f6368;
+}
+
+.dictionary-explorer {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.dictionary-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.dictionary-grid-paper {
+  width: 100%;
+  height: min(72vh, 760px);
+  min-height: 480px;
+  overflow: hidden;
+}
+
+.dictionary-loading {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+.dictionary-status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dictionary-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  padding-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .dictionary-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dictionary-grid-paper {
+    height: 68vh;
+    min-height: 400px;
+  }
+}
