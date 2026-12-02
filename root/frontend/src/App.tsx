@@ -6,8 +6,8 @@ function App() {
   return (
     <main className="app-shell">
       <header className="app-header">
-        <h1>Assignment 4: Dictionary data and replication</h1>
-        <p>Search and edit dictionary records in MongoDB or PostgreSQL.</p>
+        <h1>Assignment 4: Sales transactions</h1>
+        <p>Search and edit sales transactions in MongoDB or PostgreSQL.</p>
       </header>
       <DataBaseSelector />
     </main>

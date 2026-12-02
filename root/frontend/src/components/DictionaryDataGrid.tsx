@@ -1,87 +1,79 @@
-import { DataGrid, type GridColDef } from '@mui/x-data-grid';
-import { Button, Tooltip } from '@mui/material';
-import { dictionaryFields, type DictionaryGridRow } from './dictionaryData';
+import { Tooltip } from '@mui/material';
+import {
+  DataGrid,
+  type GridColDef,
+  type GridSortModel,
+} from '@mui/x-data-grid';
+import { transactionFields, type TransactionGridRow } from './transactionData';
 
 interface DictionaryDataGridProps {
-  rows: DictionaryGridRow[];
-  onEdit: (row: DictionaryGridRow) => void;
+  rows: TransactionGridRow[];
+  sortModel: GridSortModel;
+  onSortModelChange: (model: GridSortModel) => void;
+  onEdit: (row: TransactionGridRow) => void;
   showAllDatabaseStatuses: boolean;
 }
 
 function displayValue(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value);
+  return value === null || value === undefined ? '' : String(value);
 }
 
-function DictionaryDataGrid({ rows, onEdit, showAllDatabaseStatuses }: DictionaryDataGridProps) {
-  const columns: GridColDef<DictionaryGridRow>[] = [
-    ...dictionaryFields.map((field): GridColDef<DictionaryGridRow> => ({
+function DictionaryDataGrid({
+  rows,
+  sortModel,
+  onSortModelChange,
+  onEdit,
+  showAllDatabaseStatuses,
+}: DictionaryDataGridProps) {
+  const columns: GridColDef<TransactionGridRow>[] = [
+    ...transactionFields.map((field): GridColDef<TransactionGridRow> => ({
       field: field.field,
-      headerName: field.headerName,
+      headerName: field.field,
       width: field.width,
       minWidth: field.width,
+      type: field.type === 'integer' || field.type === 'decimal' ? 'number' : 'string',
       sortable: true,
       editable: false,
-      renderCell: field.field === 'Example_Value'
-        ? (params) => displayValue(params.value)
-        : undefined,
+      renderCell: (params) => displayValue(params.value),
     })),
     ...(showAllDatabaseStatuses ? [{
       field: 'source',
       headerName: 'Exists in',
       width: 125,
-      sortable: false,
-    } satisfies GridColDef<DictionaryGridRow>, {
-      field: 'dataStatus',
+      sortable: true,
+    } satisfies GridColDef<TransactionGridRow>, {
+      field: 'replicationStatus',
       headerName: 'Replication status',
-      width: 190,
-      sortable: false,
+      width: 170,
+      sortable: true,
       renderCell: (params) => {
-        const status = params.row.source !== 'Both' && !params.row.replication
-          ? 'N/A'
-          : params.row.dataStatus;
         const conflictDetails = Object.entries(params.row.conflicts)
-          .map(([field, values]) => `${field}: MongoDB=${displayValue(values.mongo)}, PostgreSQL=${displayValue(values.postgres)}`)
+          .map(([field, values]) => (
+            `${field}: MongoDB=${displayValue(values.mongo)}, PostgreSQL=${displayValue(values.postgres)}`
+          ))
           .join('\n');
-        const replicationDetails = params.row.replication?.lastError;
-        const tooltip = [conflictDetails, replicationDetails].filter(Boolean).join('\n');
         return (
-          <div className="dictionary-status-cell">
-            <Tooltip title={tooltip || status} arrow>
-              <span>{status}</span>
-            </Tooltip>
-          </div>
+          <Tooltip title={conflictDetails || params.row.replicationStatus} arrow>
+            <span>{params.row.replicationStatus}</span>
+          </Tooltip>
         );
       },
-    } satisfies GridColDef<DictionaryGridRow>] : []),
-    {
-      field: 'edit',
-      headerName: '',
-      width: 85,
-      sortable: false,
-      filterable: false,
-      renderCell: (params) => (
-        <Button
-          size="small"
-          disabled={params.row.replication?.status === 'pending'}
-          onClick={() => onEdit(params.row)}
-        >
-          Edit
-        </Button>
-      ),
-    },
+    } satisfies GridColDef<TransactionGridRow>] : []),
   ];
 
   return (
     <DataGrid
       rows={rows}
       columns={columns}
-      getRowId={(row) => row.Column_Name}
-      initialState={{ pagination: { paginationModel: { page: 0, pageSize: 25 } } }}
-      pageSizeOptions={[10, 25, 50, 100]}
+      getRowId={(row) => row._rowId}
+      onRowDoubleClick={(params) => onEdit(params.row)}
+      hideFooter
+      sortingMode="client"
+      sortModel={sortModel}
+      onSortModelChange={onSortModelChange}
       disableRowSelectionOnClick
       sx={{
+        height: '100%',
         width: '100%',
         minWidth: 0,
         border: 0,

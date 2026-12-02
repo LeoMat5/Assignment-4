@@ -1,7 +1,6 @@
 import express, { Express, Request, Response } from "express"
-import dictionaryRouter from "./src/routes/dictionary"
-import { initializeDictionaryStorage } from "./src/dictionaryStorage"
-import { retryPendingReplicationOperations } from "./src/services/dictionary"
+import transactionsRouter from "./src/routes/transactions"
+import { validateTransactionStorage } from "./src/transactionStorage"
 import morgan from "morgan"
 import path from "path"
 import mongoose, { Connection } from "mongoose"
@@ -14,7 +13,7 @@ dotenv.config()
 const app: Express = express()
 const port: number = 1234
 
-const mongoDB: string = "mongodb://127.0.0.1:27017/ProjectDB"
+const mongoDB: string = "mongodb://127.0.0.1:27017/assignment_4"
 const database: Connection = mongoose.connection
 database.on("error", console.error.bind(console, "MongoDB connection error"))
 
@@ -30,7 +29,8 @@ if (process.env.NODE_ENV === "development") {
   app.use(cors(corsOptions))
 }
 
-app.use("/api/dictionary", dictionaryRouter)
+app.use("/api/transactions", transactionsRouter)
+app.use("/api/dictionary", transactionsRouter)
 
 if (process.env.NODE_ENV === "production") {
   const frontendDirectory = path.resolve(__dirname, "../../frontend/dist")
@@ -43,24 +43,7 @@ if (process.env.NODE_ENV === "production") {
 // Listeners
 async function startServer() {
   await mongoose.connect(mongoDB)
-  await initializeDictionaryStorage(pool)
-  let retryRunning = false
-  const retryPending = async () => {
-    if (retryRunning) return
-    retryRunning = true
-    try {
-      await retryPendingReplicationOperations(pool)
-    } catch (error) {
-      console.error("Failed to process pending dictionary replications:", error)
-    } finally {
-      retryRunning = false
-    }
-  }
-  await retryPending()
-  const retryTimer = setInterval(() => {
-    void retryPending()
-  }, 5000)
-  retryTimer.unref()
+  await validateTransactionStorage(pool)
   app.listen(1234, () => {
     console.log(`Server running on port: ${port}`);
   });

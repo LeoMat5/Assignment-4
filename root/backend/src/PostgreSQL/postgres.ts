@@ -4,7 +4,7 @@ import "dotenv/config"
 const pool = new Pool({
     host: "localhost",
     port: 5433,
-    database: "postgres",
+    database: "assignment_4",
     user: process.env.PGUSER,
     password: process.env.PGPASS
 })
