@@ -1,4 +1,4 @@
-import { Tooltip } from '@mui/material';
+import { Button, Tooltip } from '@mui/material';
 import {
   DataGrid,
   type GridColDef,
@@ -59,6 +59,26 @@ function DictionaryDataGrid({
         );
       },
     } satisfies GridColDef<TransactionGridRow>] : []),
+    {
+      field: '__edit',
+      headerName: '',
+      width: 90,
+      minWidth: 90,
+      sortable: false,
+      filterable: false,
+      disableColumnMenu: true,
+      renderCell: (params) => (
+        <Button
+          size="small"
+          onClick={(event) => {
+            event.stopPropagation();
+            onEdit(params.row);
+          }}
+        >
+          Edit
+        </Button>
+      ),
+    },
   ];
 
   return (
